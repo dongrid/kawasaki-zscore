@@ -192,28 +192,30 @@ export default function Home() {
             <span className="text-xs text-slate-500 dark:text-slate-400">
               性別
             </span>
-            <label className="flex items-center gap-1.5 cursor-pointer">
-              <input
-                type="radio"
-                name="sex"
-                value="M"
-                checked={sex === "M"}
-                onChange={() => setSex("M")}
-                className="accent-blue-500"
-              />
-              <span className="text-sm">男</span>
-            </label>
-            <label className="flex items-center gap-1.5 cursor-pointer">
-              <input
-                type="radio"
-                name="sex"
-                value="F"
-                checked={sex === "F"}
-                onChange={() => setSex("F")}
-                className="accent-blue-500"
-              />
-              <span className="text-sm">女</span>
-            </label>
+            <div className="flex rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600">
+              <button
+                type="button"
+                onClick={() => setSex("M")}
+                className={`px-4 py-1.5 text-sm font-medium transition-colors ${
+                  sex === "M"
+                    ? "bg-blue-500 text-white"
+                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                }`}
+              >
+                男
+              </button>
+              <button
+                type="button"
+                onClick={() => setSex("F")}
+                className={`px-4 py-1.5 text-sm font-medium transition-colors border-l border-slate-200 dark:border-slate-600 ${
+                  sex === "F"
+                    ? "bg-pink-500 text-white"
+                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
+                }`}
+              >
+                女
+              </button>
+            </div>
           </div>
 
           {bsa !== null && (
