@@ -9,9 +9,18 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // PES 共通（globals.css の CSS 変数）
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        accent: {
+          DEFAULT: "var(--accent)",
+          fill: "var(--accent-fill)",
+          hover: "var(--accent-hover)",
+          soft: "var(--accent-soft)",
+          ring: "var(--accent-ring)",
+        },
+      },
+      fontFamily: {
+        sans: ["var(--font-geist-sans)", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", "sans-serif"],
       },
     },
   },

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Sun, Moon } from "lucide-react";
+import AppShell from "./components/AppShell";
 
 // --- LMS data types ---
 interface SegmentData {
@@ -46,10 +46,10 @@ const SEGMENTS = [
 
 function zColor(z: number | null): string {
   if (z === null) return "";
-  if (z >= 10) return "text-red-600 dark:text-red-400 font-bold";
-  if (z >= 2.5) return "text-orange-500 dark:text-orange-400 font-semibold";
-  if (z >= 2.0) return "text-yellow-600 dark:text-yellow-400";
-  return "text-emerald-600 dark:text-emerald-400";
+  if (z >= 10) return "text-amber-800 dark:text-amber-300 font-bold";
+  if (z >= 2.5) return "text-amber-700 dark:text-amber-300 font-semibold";
+  if (z >= 2.0) return "text-amber-600 dark:text-amber-400";
+  return "text-slate-900 dark:text-white";
 }
 
 function zLabel(z: number | null): string {
@@ -61,7 +61,6 @@ function zLabel(z: number | null): string {
 }
 
 export default function Home() {
-  const [dark, setDark] = useState(false);
   const [lmsData, setLmsData] = useState<Lms4Data | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -76,7 +75,6 @@ export default function Home() {
   });
 
   useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
     fetch("/lms4_data.json")
       .then((r) => r.json())
       .then((d: Lms4Data) => {
@@ -84,13 +82,6 @@ export default function Home() {
         setLoading(false);
       });
   }, []);
-
-  const toggleTheme = () => {
-    const next = !dark;
-    setDark(next);
-    document.documentElement.classList.toggle("dark", next);
-    localStorage.setItem("theme", next ? "dark" : "light");
-  };
 
   const heightNum = parseFloat(height);
   const weightNum = parseFloat(weight);
@@ -123,26 +114,12 @@ export default function Home() {
   const anyInput = Object.values(diameters).some((v) => v !== "");
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-6 py-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
-            川崎病 冠動脈 Z スコア
-          </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Z Score Project LMS4 ／ BSA: Haycock 法
-          </p>
-        </div>
-        <button
-          onClick={toggleTheme}
-          className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-          aria-label="テーマ切り替え"
-        >
-          {dark ? <Sun size={18} /> : <Moon size={18} />}
-        </button>
-      </header>
-
-      <main className="flex-1 max-w-2xl mx-auto w-full px-4 py-8 space-y-6">
+    <AppShell
+      title="川崎病 冠動脈 Z スコア"
+      maxWidth="2xl"
+      footer={<p>Z Score Project LMS4 ／ BSA: Haycock 法</p>}
+    >
+      <div className="space-y-4">
         {loading && (
           <p className="text-center text-slate-400 dark:text-slate-500 text-sm">
             データを読み込み中...
@@ -150,14 +127,14 @@ export default function Home() {
         )}
 
         {/* Patient inputs */}
-        <section className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-4">
-          <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
+        <section className="card space-y-4">
+          <h2 className="card-title">
             患者情報
           </h2>
 
           <div className="grid grid-cols-2 gap-4">
-            <label className="flex flex-col gap-1">
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+            <label>
+              <span className="label">
                 身長 (cm)
               </span>
               <input
@@ -168,11 +145,11 @@ export default function Home() {
                 value={height}
                 onChange={(e) => setHeight(e.target.value)}
                 placeholder="例: 95"
-                className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="field"
               />
             </label>
-            <label className="flex flex-col gap-1">
-              <span className="text-xs text-slate-500 dark:text-slate-400">
+            <label>
+              <span className="label">
                 体重 (kg)
               </span>
               <input
@@ -183,35 +160,25 @@ export default function Home() {
                 value={weight}
                 onChange={(e) => setWeight(e.target.value)}
                 placeholder="例: 14"
-                className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="field"
               />
             </label>
           </div>
 
-          <div className="flex gap-4 items-center">
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              性別
-            </span>
-            <div className="flex rounded-lg overflow-hidden border border-slate-200 dark:border-slate-600">
+          <div>
+            <span className="label">性別</span>
+            <div className="seg w-40">
               <button
                 type="button"
                 onClick={() => setSex("M")}
-                className={`px-4 py-1.5 text-sm font-medium transition-colors ${
-                  sex === "M"
-                    ? "bg-blue-500 text-white"
-                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
-                }`}
+                aria-pressed={sex === "M"}
               >
                 男
               </button>
               <button
                 type="button"
                 onClick={() => setSex("F")}
-                className={`px-4 py-1.5 text-sm font-medium transition-colors border-l border-slate-200 dark:border-slate-600 ${
-                  sex === "F"
-                    ? "bg-pink-500 text-white"
-                    : "bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700"
-                }`}
+                aria-pressed={sex === "F"}
               >
                 女
               </button>
@@ -221,7 +188,7 @@ export default function Home() {
           {bsa !== null && (
             <p className="text-xs text-slate-500 dark:text-slate-400">
               BSA（Haycock）:{" "}
-              <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">
+              <span className="tabular-nums font-semibold text-slate-700 dark:text-slate-200">
                 {bsa.toFixed(3)} m²
               </span>
             </p>
@@ -229,14 +196,14 @@ export default function Home() {
         </section>
 
         {/* Coronary diameter inputs */}
-        <section className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-4">
-          <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
+        <section className="card space-y-4">
+          <h2 className="card-title">
             冠動脈径（mm）— 空欄はスキップ
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {SEGMENTS.map((s) => (
-              <label key={s.key} className="flex flex-col gap-1">
-                <span className="text-xs text-slate-500 dark:text-slate-400">
+              <label key={s.key}>
+                <span className="label">
                   {s.label}
                 </span>
                 <input
@@ -252,7 +219,7 @@ export default function Home() {
                     }))
                   }
                   placeholder="mm"
-                  className="rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                  className="field"
                 />
               </label>
             ))}
@@ -261,8 +228,8 @@ export default function Home() {
 
         {/* Results */}
         {bsa !== null && anyInput && (
-          <section className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 space-y-3">
-            <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wide">
+          <section className="card space-y-3">
+            <h2 className="card-title">
               Z スコア結果
             </h2>
             <table className="w-full text-sm">
@@ -274,7 +241,7 @@ export default function Home() {
                   <th className="pb-2 font-medium text-right">判定</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {results.map((r) => {
                   if (!r.diam) return null;
                   const zRounded =
@@ -284,11 +251,11 @@ export default function Home() {
                       <td className="py-2.5 text-slate-700 dark:text-slate-300">
                         {r.seg}
                       </td>
-                      <td className="py-2.5 text-right font-mono text-slate-700 dark:text-slate-300">
+                      <td className="py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">
                         {r.diam}
                       </td>
                       <td
-                        className={`py-2.5 text-right font-mono ${zColor(r.z)}`}
+                        className={`py-2.5 text-right tabular-nums ${zColor(r.z)}`}
                       >
                         {zRounded !== null
                           ? (zRounded >= 0 ? "+" : "") + zRounded.toFixed(2)
@@ -305,26 +272,22 @@ export default function Home() {
 
             <div className="pt-2 space-y-1">
               <p className="text-xs text-slate-400 dark:text-slate-500">
-                <span className="font-semibold text-orange-500">Z ≥ 2.5</span>{" "}
+                <span className="font-semibold text-amber-700 dark:text-amber-300">Z ≥ 2.5</span>{" "}
                 冠動脈拡張（AHA 2017基準）
               </p>
               <p className="text-xs text-slate-400 dark:text-slate-500">
-                <span className="font-semibold text-red-600">Z ≥ 10</span>{" "}
+                <span className="font-semibold text-amber-800 dark:text-amber-300">Z ≥ 10</span>{" "}
                 巨大冠動脈瘤
               </p>
               {bsa < 0.139 || bsa > 2.299 ? (
-                <p className="text-xs text-orange-500">
+                <p className="note-warn">
                   ※ BSA が参照範囲外（0.139–2.299 m²）のため計算できない血管があります
                 </p>
               ) : null}
             </div>
           </section>
         )}
-      </main>
-
-      <footer className="px-6 py-4 text-center text-xs text-slate-400 dark:text-slate-600">
-        Z Score Project LMS4 に基づく。本ツールは診療支援目的です。最終判断は必ず医師が行ってください。
-      </footer>
-    </div>
+      </div>
+    </AppShell>
   );
 }
